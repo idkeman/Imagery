@@ -4,5 +4,6 @@
 //You should be able to make shapes and such, able to import images, remove the backgrounds of images you import, being able to draw specific portions of the images you want cut out, being able to rotate the shapes and the images, cropped or not.
 //There should be an infinite generatable range, being able to zoom out and zoom into whatever you make without quality change.
 //You should be able to rotate the entire item at choice as well, being able to see the drawing at different angles, even being able to choose by numerics what angle the canvas is rotated.
-//There should also be a 3D aspect of this website, a selectable setting that allows you to make 3D models out of the drawing you made, having very close aspects and similarities to blender or unity.
+//There should also be a 3D aspect of this website, a selectable setting that allows you to make 3D models out of the drawing you made, having very close aspects and similarities to blender or unity. This aspect should have different impacts on the features included prior, such as the rotate working differently, etc.
 //Other github repositories can and probably should be used for this, as regular code might not be able to replicate the requirements of this website.
+//Every single aspect in this draft should be included, no matter how long it takes and how many third party assets are used. If this requires hundreds of thousands of lines of code, then so be it. If it takes hours to build, fine. All I ask is that it includes everything I asked of and is of very little to no errors.
