@@ -1,0 +1,8 @@
+//Instructions for what the code should include.
+//Should be like docs, having several tools you can use such as text boxes, charts, numerics, such and such
+//The site should be mainly drawing with the option of other tools, being able to change the size and color of the brush, change the color and font size of the texts, being able to space out the tables, etc.
+//You should be able to make shapes and such, able to import images, remove the backgrounds of images you import, being able to draw specific portions of the images you want cut out, being able to rotate the shapes and the images, cropped or not.
+//There should be an infinite generatable range, being able to zoom out and zoom into whatever you make without quality change.
+//You should be able to rotate the entire item at choice as well, being able to see the drawing at different angles, even being able to choose by numerics what angle the canvas is rotated.
+//There should also be a 3D aspect of this website, a selectable setting that allows you to make 3D models out of the drawing you made, having very close aspects and similarities to blender or unity.
+//Other github repositories can and probably should be used for this, as regular code might not be able to replicate the requirements of this website.
