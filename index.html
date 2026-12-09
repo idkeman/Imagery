@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <title>Imagery Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Imagery Studio home"><span class="brand-mark">I</span><span>imagery<span class="brand-light"> studio</span></span></a>
+      <div class="document-name"><input id="projectName" value="Untitled project" aria-label="Project name"></div>
+      <div class="top-actions">
+        <span id="saveStatus" class="save-status">All changes saved locally</span>
+        <button class="top-button" id="saveBtn">Save</button>
+        <button class="top-button" id="exportBtn">Export</button>
+        <button class="primary-button" id="shareBtn">Project menu</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <aside class="tool-rail" aria-label="Tools">
+        <div class="tool-group">
+          <button class="tool active" data-tool="select" title="Select (V)"><span>↖</span><small>Select</small></button>
+          <button class="tool" data-tool="hand" title="Pan canvas (H)"><span>✋</span><small>Hand</small></button>
+          <button class="tool" data-tool="brush" title="Brush (B)"><span>✎</span><small>Brush</small></button>
+          <button class="tool" data-tool="eraser" title="Eraser (E)"><span>⌫</span><small>Eraser</small></button>
+          <button class="tool" data-tool="line" title="Line (L)"><span>／</span><small>Line</small></button>
+          <button class="tool" data-tool="rect" title="Rectangle (R)"><span>▱</span><small>Shape</small></button>
+          <button class="tool" data-tool="ellipse" title="Ellipse (O)"><span>◯</span><small>Ellipse</small></button>
+          <button class="tool" data-tool="text" title="Text (T)"><span>T</span><small>Text</small></button>
+          <button class="tool" data-tool="table" title="Table"><span>▦</span><small>Table</small></button>
+          <button class="tool" data-tool="chart" title="Chart"><span>▥</span><small>Chart</small></button>
+          <button class="tool" data-tool="image" title="Import image"><span>▧</span><small>Image</small></button>
+          <button class="tool" data-tool="cutout" title="Image cutout selection"><span>⌗</span><small>Cutout</small></button>
+        </div>
+        <div class="rail-bottom"><button class="tool" id="undoBtn" title="Undo">↶<small>Undo</small></button><button class="tool" id="redoBtn" title="Redo">↷<small>Redo</small></button></div>
+      </aside>
+
+      <section class="editor">
+        <div class="modebar">
+          <div class="mode-tabs"><button class="mode-tab active" data-mode="2d">2D Canvas</button><button class="mode-tab" data-mode="3d">3D Studio <span class="new-tag">BETA</span></button></div>
+          <div class="modebar-right"><button class="icon-button" id="gridBtn" title="Toggle grid">▦</button><button class="icon-button" id="centerBtn" title="Center view">⌖</button><span class="divider"></span><button class="icon-button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn">+</button></div>
+        </div>
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="drawingCanvas" aria-label="Infinite drawing canvas"></canvas>
+          <div class="canvas-hint" id="canvasHint">Select a tool and start creating. Hold Space to pan.</div>
+          <div id="threeMount" class="three-mount hidden"></div>
+          <div class="stage-footer"><span id="cursorPosition">X: 0 · Y: 0</span><span>Infinite canvas</span></div>
+        </div>
+        <div class="contextbar" id="contextbar">
+          <label>Color <input type="color" id="colorPicker" value="#242a38"></label>
+          <label>Fill <input type="color" id="fillPicker" value="#8b9cf4"></label>
+          <label>Size <input type="number" id="brushSize" min="1" max="200" value="5"></label>
+          <label>Opacity <input type="range" id="opacity" min="5" max="100" value="100"><span id="opacityLabel">100%</span></label>
+          <label>Font <select id="fontFamily"><option>Inter</option><option>Arial</option><option>Georgia</option><option>monospace</option><option>serif</option></select></label>
+          <label>Text size <input type="number" id="fontSize" min="8" max="240" value="32"></label>
+          <button class="small-button" id="rotateLeft">↶ Rotate</button>
+          <label class="angle-label">Angle <input type="number" id="canvasAngle" value="0" min="-360" max="360">°</label>
+        </div>
+      </section>
+
+      <aside class="properties" id="propertiesPanel">
+        <div class="panel-heading"><div><span class="eyebrow">INSPECTOR</span><h2>Properties</h2></div><button class="icon-button" id="collapseInspector" title="Collapse inspector">›</button></div>
+        <section class="panel-section" id="selectionSection">
+          <div class="section-title">Selection <span id="selectionCount">0 selected</span></div>
+          <p class="muted" id="selectionHelp">Choose an object on the canvas to edit its properties.</p>
+          <div id="objectControls" class="object-controls hidden">
+            <label>Object name<input id="objectName" type="text"></label>
+            <div class="two-col"><label>Position X<input id="objectX" type="number"></label><label>Position Y<input id="objectY" type="number"></label></div>
+            <div class="two-col"><label>Width<input id="objectW" type="number" min="1"></label><label>Height<input id="objectH" type="number" min="1"></label></div>
+            <label>Rotation<input id="objectRotation" type="number" value="0"></label>
+            <div class="two-col"><label>Stroke<input id="objectStroke" type="color"></label><label>Fill<input id="objectFill" type="color"></label></div>
+            <button class="small-button danger-button" id="deleteObject">Delete object</button>
+          </div>
+        </section>
+        <section class="panel-section">
+          <div class="section-title">Image tools</div>
+          <button class="wide-button" id="importImageBtn">＋ Import image</button>
+          <button class="wide-button" id="removeBgBtn">✧ Remove background</button>
+          <p class="muted tiny">Background removal uses a color sample and tolerance slider. Click an image first.</p>
+          <label class="stack-label">Removal tolerance <span id="toleranceValue">35</span><input id="tolerance" type="range" min="5" max="150" value="35"></label>
+          <button class="wide-button" id="sampleBgBtn">Pick background color</button>
+          <button class="wide-button" id="cropImageBtn">Crop to selection</button>
+        </section>
+        <section class="panel-section">
+          <div class="section-title">3D conversion</div>
+          <label class="stack-label">Extrusion depth <span id="depthValue">24</span><input id="depth" type="range" min="1" max="160" value="24"></label>
+          <button class="wide-button" id="convert3dBtn">Convert selection to 3D</button>
+          <p class="muted tiny">Shapes and text become editable 3D objects. Switch to 3D Studio to orbit, select, and inspect the scene.</p>
+        </section>
+        <section class="panel-section">
+          <div class="section-title">Layers <span id="layerCount">0</span></div>
+          <div id="layerList" class="layer-list"><p class="muted">Your objects will appear here.</p></div>
+        </section>
+      </aside>
+    </main>
+    <input type="file" id="imageInput" accept="image/*" hidden>
+    <input type="file" id="projectInput" accept=".imagery,.json,application/json" hidden>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop hidden" id="textModal"><div class="modal"><div class="modal-head"><h3>Add text</h3><button class="icon-button" data-close="textModal">×</button></div><textarea id="textContent" rows="5" placeholder="Type something..."></textarea><div class="modal-actions"><button class="small-button" data-close="textModal">Cancel</button><button class="primary-button" id="addTextBtn">Add to canvas</button></div></div></div>
+    <div class="modal-backdrop hidden" id="menuModal"><div class="modal"><div class="modal-head"><h3>Project</h3><button class="icon-button" data-close="menuModal">×</button></div><button class="menu-action" id="newProjectBtn">New project</button><button class="menu-action" id="openProjectBtn">Open project file</button><button class="menu-action" id="downloadProjectBtn">Download editable project</button><button class="menu-action" id="exportSvgBtn">Export as SVG</button><div class="muted tiny">Projects are stored in this browser until you export a backup.</div></div></div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
