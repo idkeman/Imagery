@@ -4,7 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('drawingCanvas'), ctx = canvas.getContext('2d'), stage = $('canvasStage');
-const state = {objects:[],selected:null,tool:'select',mode:'2d',zoom:1,pan:{x:0,y:0},angle:0,grid:true,drawing:null,drag:null,space:false,history:[],future:[],pointer:{x:0,y:0},textAt:{x:0,y:0},sampleColor:null,three:null,controls:null,transform:null,threeObjects:[],cropPath:null};
+const state = {objects:[],selected:null,tool:'select',mode:'2d',zoom:1,pan:{x:0,y:0},angle:0,grid:true,drawing:null,drag:null,space:false,history:[],future:[],pointer:{x:0,y:0},textAt:{x:0,y:0},sampleColor:null,three:null,controls:null,transform:null,threeObjects:[],cropPath:null,cropDrawing:false};
 const colors = {stroke:()=> $('colorPicker').value,fill:()=> $('fillPicker').value};
 const clone = value => JSON.parse(JSON.stringify(value));
 let toastTimer;
@@ -42,18 +42,18 @@ function pointerDown(e){if(state.mode!=='2d')return;const p=toWorld(e.clientX,e.
  if(state.tool==='select'){const hit=objectAt(p);state.selected=hit?.id||null;if(hit){snapshot();const dx=p.x-hit.x,dy=p.y-hit.y,a=-(hit.rotation||0)*Math.PI/180,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);state.drag={kind:lx>hit.w-12&&ly>hit.h-12?'resize':'move',x:p.x,y:p.y,ox:hit.x,oy:hit.y,ow:hit.w,oh:hit.h,id:hit.id}}render();return}
  if(state.tool==='text'){state.textAt=p;$('textContent').value='';$('textModal').classList.remove('hidden');return}
  if(state.tool==='image'){ $('imageInput').click();state.textAt=p;return}
- if(state.tool==='cutout'){state.cropPath=[p];render();return}
+ if(state.tool==='cutout'){state.cropPath=[p];state.cropDrawing=true;render();return}
  if(state.tool==='eraser'){snapshot();const hit=objectAt(p);if(hit){state.objects=state.objects.filter(o=>o.id!==hit.id);state.selected=null;scheduleSave()}state.drawing=newObject('eraser',p.x,p.y,0,0,{points:[{x:0,y:0}]});render();return}
  snapshot();state.drawing=newObject(state.tool==='brush'?'path':state.tool,p.x,p.y,0,0,{points:state.tool==='brush'?[{x:0,y:0}]:undefined});}
-function pointerMove(e){const p=toWorld(e.clientX,e.clientY);state.pointer=p;if(state.cropPath){state.cropPath.push(p);render();return}if(state.drag){if(state.drag.kind==='pan'){state.pan.x=state.drag.pan.x+(e.clientX-state.drag.x)/state.zoom;state.pan.y=state.drag.pan.y+(e.clientY-state.drag.y)/state.zoom}else if(state.drag.kind==='move'||state.drag.kind==='resize'){const o=state.objects.find(x=>x.id===state.drag.id);if(o){if(state.drag.kind==='move'){o.x=state.drag.ox+p.x-state.drag.x;o.y=state.drag.oy+p.y-state.drag.y}else{o.w=Math.max(8,state.drag.ow+p.x-state.drag.x);o.h=Math.max(8,state.drag.oh+p.y-state.drag.y)}}}render();return}if(!state.drawing){render();return}const d=state.drawing;if(d.type==='path'||d.type==='eraser'){d.points.push({x:p.x-d.x,y:p.y-d.y})}else{d.w=p.x-d.x;d.h=p.y-d.y}render()}
-function pointerUp(e){if(state.cropPath){state.cropPath.push(toWorld(e.clientX,e.clientY));const selected=state.objects.find(o=>o.id===state.selected);if(selected?.type==='image')toast('Selection ready. Click Crop to selection.');else toast('Select an image before drawing a crop.');render();return}if(state.drag){state.drag=null;canvas.style.cursor='default';scheduleSave();return}if(state.drawing){const d=state.drawing;if(d.type==='eraser'){state.drawing=null;render();return}if(d.type==='path'){const xs=d.points.map(p=>p.x),ys=d.points.map(p=>p.y);d.x+=Math.min(...xs);d.y+=Math.min(...ys);d.points=d.points.map(p=>({x:p.x-Math.min(...xs),y:p.y-Math.min(...ys)}));d.w=Math.max(...xs)-Math.min(...xs);d.h=Math.max(...ys)-Math.min(...ys)}else{if(d.w<0){d.x+=d.w;d.w=Math.abs(d.w)}if(d.h<0){d.y+=d.h;d.h=Math.abs(d.h)}}if(d.w<2&&d.h<2&&d.type!=='path')d.w=d.h=30;state.objects.push(d);state.selected=d.id;state.drawing=null;scheduleSave();render()}}
+function pointerMove(e){const p=toWorld(e.clientX,e.clientY);state.pointer=p;if(state.cropDrawing&&state.cropPath){state.cropPath.push(p);render();return}if(state.drag){if(state.drag.kind==='pan'){state.pan.x=state.drag.pan.x+(e.clientX-state.drag.x)/state.zoom;state.pan.y=state.drag.pan.y+(e.clientY-state.drag.y)/state.zoom}else if(state.drag.kind==='move'||state.drag.kind==='resize'){const o=state.objects.find(x=>x.id===state.drag.id);if(o){if(state.drag.kind==='move'){o.x=state.drag.ox+p.x-state.drag.x;o.y=state.drag.oy+p.y-state.drag.y}else{o.w=Math.max(8,state.drag.ow+p.x-state.drag.x);o.h=Math.max(8,state.drag.oh+p.y-state.drag.y)}}}render();return}if(!state.drawing){render();return}const d=state.drawing;if(d.type==='path'||d.type==='eraser'){d.points.push({x:p.x-d.x,y:p.y-d.y})}else{d.w=p.x-d.x;d.h=p.y-d.y}render()}
+function pointerUp(e){if(state.cropDrawing&&state.cropPath){state.cropPath.push(toWorld(e.clientX,e.clientY));state.cropDrawing=false;const selected=state.objects.find(o=>o.id===state.selected);if(selected?.type==='image')toast('Selection ready. Click Crop to selection.');else toast('Select an image before drawing a crop.');render();return}if(state.drag){state.drag=null;canvas.style.cursor='default';scheduleSave();return}if(state.drawing){const d=state.drawing;if(d.type==='eraser'){state.drawing=null;render();return}if(d.type==='path'){const xs=d.points.map(p=>p.x),ys=d.points.map(p=>p.y);d.x+=Math.min(...xs);d.y+=Math.min(...ys);d.points=d.points.map(p=>({x:p.x-Math.min(...xs),y:p.y-Math.min(...ys)}));d.w=Math.max(...xs)-Math.min(...xs);d.h=Math.max(...ys)-Math.min(...ys)}else{if(d.w<0){d.x+=d.w;d.w=Math.abs(d.w)}if(d.h<0){d.y+=d.h;d.h=Math.abs(d.h)}}if(d.w<2&&d.h<2&&d.type!=='path')d.w=d.h=30;state.objects.push(d);state.selected=d.id;state.drawing=null;scheduleSave();render()}}
 const contextMenu=$('objectContextMenu');
 const contextActions=[
  ['duplicate','Duplicate'],['delete','Delete'],['front','Bring to front'],['forward','Bring forward'],['backward','Send backward'],['back','Send to back'],
  ['rename','Rename'],['lock','Lock / unlock'],['visibility','Hide / show'],['flipH','Flip horizontally'],['flipV','Flip vertically'],
  ['rotateCW','Rotate 90° clockwise'],['rotateCCW','Rotate 90° counterclockwise'],['resetRotation','Reset rotation'],
  ['centerObject','Center view on object'],['copyStyle','Copy style'],['pasteStyle','Paste style'],
- ['selectAll','Select all objects'],['deselect','Deselect'],['grid','Toggle grid']
+ ['selectAll','Select topmost object'],['deselect','Deselect'],['grid','Toggle grid']
 ];
 let copiedStyle=null;
 function closeContextMenu(){contextMenu.classList.add('hidden');contextMenu.innerHTML=''}
@@ -63,7 +63,7 @@ function showContextMenu(event){
  contextMenu.innerHTML='';
  contextActions.forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.className='context-menu-item';b.textContent=label;b.setAttribute('role','menuitem');b.disabled=(!hit&&!['selectAll','deselect','grid'].includes(action))||(!!hit&&action==='pasteStyle'&&!copiedStyle);
  b.addEventListener('click',()=>{runContextAction(action,hit?.id);closeContextMenu()});contextMenu.appendChild(b)});
- const pad=8,rect=contextMenu.getBoundingClientRect();contextMenu.classList.remove('hidden');const rect=contextMenu.getBoundingClientRect();contextMenu.style.left=Math.max(pad,Math.min(event.clientX,innerWidth-rect.width-pad))+'px';contextMenu.style.top=Math.max(pad,Math.min(event.clientY,innerHeight-rect.height-pad))+'px';
+ const pad=8;contextMenu.classList.remove('hidden');const rect=contextMenu.getBoundingClientRect();contextMenu.style.left=Math.max(pad,Math.min(event.clientX,innerWidth-rect.width-pad))+'px';contextMenu.style.top=Math.max(pad,Math.min(event.clientY,innerHeight-rect.height-pad))+'px';
 }
 function runContextAction(action,id){
  let o=state.objects.find(x=>x.id===id);
