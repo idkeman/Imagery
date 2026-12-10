@@ -33,12 +33,12 @@ function drawObject(c,o,selected=false){
  c.restore()
 }
 const imageCache=new Map();function imageFor(o){if(!imageCache.has(o.id)){const img=new Image();img.src=o.src;imageCache.set(o.id,img);img.onload=render}return imageCache.get(o.id)}
-function render(){if(state.mode!=='2d')return;const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.save();viewTransform(ctx);state.objects.forEach(o=>drawObject(ctx,o,o.id===state.selected));if(state.drawing){drawObject(ctx,state.drawing)}if(state.cropPath?.length){ctx.beginPath();state.cropPath.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.strokeStyle='#a9b5ff';ctx.setLineDash([6,4]);ctx.lineWidth=2/state.zoom;ctx.stroke();ctx.restore();return}ctx.restore();$('zoomLabel').textContent=Math.round(state.zoom*100)+'%';$('cursorPosition').textContent=`X: ${Math.round(state.pointer.x)} · Y: ${Math.round(state.pointer.y)}`;updateLayers();updateInspector()}
+function render(){if(state.mode!=='2d')return;const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.save();viewTransform(ctx);state.objects.forEach(o=>{if(!o.hidden)drawObject(ctx,o,o.id===state.selected)});if(state.drawing){drawObject(ctx,state.drawing)}if(state.cropPath?.length){ctx.beginPath();state.cropPath.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.strokeStyle='#a9b5ff';ctx.setLineDash([6,4]);ctx.lineWidth=2/state.zoom;ctx.stroke();ctx.restore();return}ctx.restore();$('zoomLabel').textContent=Math.round(state.zoom*100)+'%';$('cursorPosition').textContent=`X: ${Math.round(state.pointer.x)} · Y: ${Math.round(state.pointer.y)}`;updateLayers();updateInspector()}
 function selectTool(tool){state.tool=tool;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));$('canvasHint').classList.add('hidden');canvas.style.cursor=tool==='select'?'default':'crosshair'}
-function objectAt(p){for(let i=state.objects.length-1;i>=0;i--){const o=state.objects[i];const dx=p.x-o.x,dy=p.y-o.y,a=-(o.rotation||0)*Math.PI/180,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);if(x>=-8&&y>=-8&&x<=o.w+8&&y<=o.h+8)return o}return null}
+function objectAt(p){for(let i=state.objects.length-1;i>=0;i--){const o=state.objects[i];if(o.hidden)continue;const dx=p.x-o.x,dy=p.y-o.y,a=-(o.rotation||0)*Math.PI/180,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);if(!o.locked&&x>=-8&&y>=-8&&x<=o.w+8&&y<=o.h+8)return o}return null}
 function newObject(type,x,y,w,h,extra={}){const isShape=type==='rect'||type==='ellipse'||type==='shape3d';const hollow=isShape&&$('hollowShapes').checked;return {id:crypto.randomUUID(),type,x,y,w,h,stroke:colors.stroke(),fill:type==='path'||type==='line'||hollow?'transparent':colors.fill(),strokeWidth:Number($('brushSize').value)||4,opacity:Number($('opacity').value)/100,rotation:0,...extra}}
 function pointerDown(e){if(state.mode!=='2d')return;const p=toWorld(e.clientX,e.clientY);state.pointer=p;canvas.setPointerCapture(e.pointerId);
- if(e.button===2||state.space){state.drag={kind:'pan',x:e.clientX,y:e.clientY,pan:{...state.pan}};canvas.style.cursor='grabbing';return}
+ if(e.button===2)return;if(state.space){state.drag={kind:'pan',x:e.clientX,y:e.clientY,pan:{...state.pan}};canvas.style.cursor='grabbing';return}
  if(state.tool==='select'){const hit=objectAt(p);state.selected=hit?.id||null;if(hit){snapshot();const dx=p.x-hit.x,dy=p.y-hit.y,a=-(hit.rotation||0)*Math.PI/180,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);state.drag={kind:lx>hit.w-12&&ly>hit.h-12?'resize':'move',x:p.x,y:p.y,ox:hit.x,oy:hit.y,ow:hit.w,oh:hit.h,id:hit.id}}render();return}
  if(state.tool==='text'){state.textAt=p;$('textContent').value='';$('textModal').classList.remove('hidden');return}
  if(state.tool==='image'){ $('imageInput').click();state.textAt=p;return}
@@ -47,7 +47,55 @@ function pointerDown(e){if(state.mode!=='2d')return;const p=toWorld(e.clientX,e.
  snapshot();state.drawing=newObject(state.tool==='brush'?'path':state.tool,p.x,p.y,0,0,{points:state.tool==='brush'?[{x:0,y:0}]:undefined});}
 function pointerMove(e){const p=toWorld(e.clientX,e.clientY);state.pointer=p;if(state.cropPath){state.cropPath.push(p);render();return}if(state.drag){if(state.drag.kind==='pan'){state.pan.x=state.drag.pan.x+(e.clientX-state.drag.x)/state.zoom;state.pan.y=state.drag.pan.y+(e.clientY-state.drag.y)/state.zoom}else if(state.drag.kind==='move'||state.drag.kind==='resize'){const o=state.objects.find(x=>x.id===state.drag.id);if(o){if(state.drag.kind==='move'){o.x=state.drag.ox+p.x-state.drag.x;o.y=state.drag.oy+p.y-state.drag.y}else{o.w=Math.max(8,state.drag.ow+p.x-state.drag.x);o.h=Math.max(8,state.drag.oh+p.y-state.drag.y)}}}render();return}if(!state.drawing){render();return}const d=state.drawing;if(d.type==='path'||d.type==='eraser'){d.points.push({x:p.x-d.x,y:p.y-d.y})}else{d.w=p.x-d.x;d.h=p.y-d.y}render()}
 function pointerUp(e){if(state.cropPath){state.cropPath.push(toWorld(e.clientX,e.clientY));const selected=state.objects.find(o=>o.id===state.selected);if(selected?.type==='image')toast('Selection ready. Click Crop to selection.');else toast('Select an image before drawing a crop.');render();return}if(state.drag){state.drag=null;canvas.style.cursor='default';scheduleSave();return}if(state.drawing){const d=state.drawing;if(d.type==='eraser'){state.drawing=null;render();return}if(d.type==='path'){const xs=d.points.map(p=>p.x),ys=d.points.map(p=>p.y);d.x+=Math.min(...xs);d.y+=Math.min(...ys);d.points=d.points.map(p=>({x:p.x-Math.min(...xs),y:p.y-Math.min(...ys)}));d.w=Math.max(...xs)-Math.min(...xs);d.h=Math.max(...ys)-Math.min(...ys)}else{if(d.w<0){d.x+=d.w;d.w=Math.abs(d.w)}if(d.h<0){d.y+=d.h;d.h=Math.abs(d.h)}}if(d.w<2&&d.h<2&&d.type!=='path')d.w=d.h=30;state.objects.push(d);state.selected=d.id;state.drawing=null;scheduleSave();render()}}
-canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+const contextMenu=$('objectContextMenu');
+const contextActions=[
+ ['duplicate','Duplicate'],['delete','Delete'],['front','Bring to front'],['forward','Bring forward'],['backward','Send backward'],['back','Send to back'],
+ ['rename','Rename'],['lock','Lock / unlock'],['visibility','Hide / show'],['flipH','Flip horizontally'],['flipV','Flip vertically'],
+ ['rotateCW','Rotate 90° clockwise'],['rotateCCW','Rotate 90° counterclockwise'],['resetRotation','Reset rotation'],
+ ['centerObject','Center view on object'],['copyStyle','Copy style'],['pasteStyle','Paste style'],
+ ['selectAll','Select all objects'],['deselect','Deselect'],['grid','Toggle grid']
+];
+let copiedStyle=null;
+function closeContextMenu(){contextMenu.classList.add('hidden');contextMenu.innerHTML=''}
+function showContextMenu(event){
+ event.preventDefault();const p=toWorld(event.clientX,event.clientY),hit=objectAt(p);
+ if(hit){state.selected=hit.id;render()}
+ contextMenu.innerHTML='';
+ contextActions.forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.className='context-menu-item';b.textContent=label;b.setAttribute('role','menuitem');b.disabled=(!hit&&!['selectAll','deselect','grid'].includes(action))||(!!hit&&action==='pasteStyle'&&!copiedStyle);
+ b.addEventListener('click',()=>{runContextAction(action,hit?.id);closeContextMenu()});contextMenu.appendChild(b)});
+ const pad=8,rect=contextMenu.getBoundingClientRect();contextMenu.style.left=Math.min(event.clientX,innerWidth-rect.width-pad)+'px';contextMenu.style.top=Math.min(event.clientY,innerHeight-rect.height-pad)+'px';contextMenu.classList.remove('hidden');
+}
+function runContextAction(action,id){
+ let o=state.objects.find(x=>x.id===id);
+ if(action==='grid'){$('gridBtn').click();return}
+ if(action==='selectAll'){state.selected=state.objects.at(-1)?.id||null;render();return}
+ if(action==='deselect'){state.selected=null;render();return}
+ if(!o)return;
+ const index=state.objects.indexOf(o);
+ if(['duplicate','delete','front','forward','backward','back','rename','lock','visibility','flipH','flipV','rotateCW','rotateCCW','resetRotation','copyStyle','pasteStyle'].includes(action))snapshot();
+ if(action==='duplicate'){const copy=clone(o);copy.id=crypto.randomUUID();copy.x+=20;copy.y+=20;copy.name=(o.name||o.type)+' copy';state.objects.splice(index+1,0,copy);state.selected=copy.id}
+ else if(action==='delete'){state.objects.splice(index,1);state.selected=null}
+ else if(action==='front'){state.objects.splice(index,1);state.objects.push(o)}
+ else if(action==='forward'&&index<state.objects.length-1){state.objects.splice(index,1);state.objects.splice(index+1,0,o)}
+ else if(action==='backward'&&index>0){state.objects.splice(index,1);state.objects.splice(index-1,0,o)}
+ else if(action==='back'){state.objects.splice(index,1);state.objects.unshift(o)}
+ else if(action==='rename'){const name=prompt('Object name:',o.name||o.type);if(name!==null)o.name=name.trim()||o.type}
+ else if(action==='lock'){o.locked=!o.locked}
+ else if(action==='visibility'){o.hidden=!o.hidden}
+ else if(action==='flipH'){o.flipX=!o.flipX;o.scaleX=(o.scaleX||1)*-1}
+ else if(action==='flipV'){o.flipY=!o.flipY;o.scaleY=(o.scaleY||1)*-1}
+ else if(action==='rotateCW')o.rotation=(o.rotation||0)+90;
+ else if(action==='rotateCCW')o.rotation=(o.rotation||0)-90;
+ else if(action==='resetRotation')o.rotation=0;
+ else if(action==='copyStyle')copiedStyle={stroke:o.stroke,fill:o.fill,strokeWidth:o.strokeWidth,opacity:o.opacity};
+ else if(action==='pasteStyle'&&copiedStyle)Object.assign(o,clone(copiedStyle));
+ else if(action==='centerObject'){state.pan={x:-(o.x+o.w/2),y:-(o.y+o.h/2)};state.zoom=1}
+ render();scheduleSave();if(action==='duplicate')toast('Object duplicated');if(action==='delete')toast('Object deleted');
+}
+canvas.addEventListener('contextmenu',showContextMenu);
+document.addEventListener('pointerdown',e=>{if(!contextMenu.contains(e.target))closeContextMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeContextMenu()});
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
 let scrollZoomSensitivity=Number(localStorage.getItem('imagery-scroll-zoom-sensitivity'))||5;const sensitivityInput=$('scrollSensitivity');sensitivityInput.value=String(scrollZoomSensitivity);$('scrollSensitivityValue').textContent=String(scrollZoomSensitivity);sensitivityInput.addEventListener('input',()=>{scrollZoomSensitivity=Number(sensitivityInput.value);$('scrollSensitivityValue').textContent=String(scrollZoomSensitivity);localStorage.setItem('imagery-scroll-zoom-sensitivity',String(scrollZoomSensitivity))});canvas.addEventListener('wheel',e=>{e.preventDefault();const before=toWorld(e.clientX,e.clientY),factor=Math.exp(-e.deltaY*scrollZoomSensitivity/5000);state.zoom=Math.max(.08,Math.min(8,state.zoom*factor));const after=toWorld(e.clientX,e.clientY);state.pan.x+=after.x-before.x;state.pan.y+=after.y-before.y;render()},{passive:false});
 function updateInspector(){const o=state.objects.find(x=>x.id===state.selected);$('selectionCount').textContent=o?'1 selected':'0 selected';$('selectionHelp').classList.toggle('hidden',!!o);$('objectControls').classList.toggle('hidden',!o);if(!o)return;$('objectName').value=o.name||o.type;$('objectX').value=Math.round(o.x);$('objectY').value=Math.round(o.y);$('objectW').value=Math.round(o.w);$('objectH').value=Math.round(o.h);$('objectRotation').value=o.rotation||0;$('objectStroke').value=validColor(o.stroke)?o.stroke:'#242a38';$('objectFill').value=validColor(o.fill)?o.fill:'#8b9cf4'}
 function validColor(c){return /^#[0-9a-f]{6}$/i.test(c||'')}
