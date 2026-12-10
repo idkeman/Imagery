@@ -6,7 +6,7 @@ A browser-based creative workspace built from the requirements in `Draft`. The o
 Open `index.html` from a static web server or publish this branch with GitHub Pages. The 3D workspace loads Three.js and OrbitControls from jsDelivr, so an internet connection is needed for that mode.
 
 ## Included in this build
-- Infinite 2D workspace with zoom, right-click camera panning, numeric canvas rotation, grid toggle, and high-resolution PNG export.
+- Infinite 2D workspace with zoom, Space-drag camera panning and a right-click object context menu, numeric canvas rotation, grid toggle, and high-resolution PNG export.
 - Keyboard shortcuts for every creation tool, undo/redo, save/export, grid, and view centering. Press `?` or use the `?` button to view the shortcut guide.
 - Brush, eraser, selection/move, line, rectangle, ellipse, text, image, table, and chart objects.
 - Image import, sampled-color background removal, polygon image cutout, and object rotation/cropping workflow.
