@@ -26,17 +26,16 @@
       <aside class="tool-rail" aria-label="Tools">
         <div class="tool-group">
           <button class="tool active" data-tool="select" title="Select (V)"><span>↖</span><small>Select</small></button>
-          <button class="tool" data-tool="hand" title="Pan canvas (H)"><span>✋</span><small>Hand</small></button>
           <button class="tool" data-tool="brush" title="Brush (B)"><span>✎</span><small>Brush</small></button>
           <button class="tool" data-tool="eraser" title="Eraser (E)"><span>⌫</span><small>Eraser</small></button>
           <button class="tool" data-tool="line" title="Line (L)"><span>／</span><small>Line</small></button>
           <button class="tool" data-tool="rect" title="Rectangle (R)"><span>▱</span><small>Shape</small></button>
           <button class="tool" data-tool="ellipse" title="Ellipse (O)"><span>◯</span><small>Ellipse</small></button>
           <button class="tool" data-tool="text" title="Text (T)"><span>T</span><small>Text</small></button>
-          <button class="tool" data-tool="table" title="Table"><span>▦</span><small>Table</small></button>
-          <button class="tool" data-tool="chart" title="Chart"><span>▥</span><small>Chart</small></button>
-          <button class="tool" data-tool="image" title="Import image"><span>▧</span><small>Image</small></button>
-          <button class="tool" data-tool="cutout" title="Image cutout selection"><span>⌗</span><small>Cutout</small></button>
+          <button class="tool" data-tool="table" title="Table (U)"><span>▦</span><small>Table</small></button>
+          <button class="tool" data-tool="chart" title="Chart (K)"><span>▥</span><small>Chart</small></button>
+          <button class="tool" data-tool="image" title="Import image (I)"><span>▧</span><small>Image</small></button>
+          <button class="tool" data-tool="cutout" title="Cutout (C)"><span>⌗</span><small>Cutout</small></button>
         </div>
         <div class="rail-bottom"><button class="tool" id="undoBtn" title="Undo">↶<small>Undo</small></button><button class="tool" id="redoBtn" title="Redo">↷<small>Redo</small></button></div>
       </aside>
@@ -44,7 +43,7 @@
       <section class="editor">
         <div class="modebar">
           <div class="mode-tabs"><button class="mode-tab active" data-mode="2d">2D Canvas</button><button class="mode-tab" data-mode="3d">3D Studio <span class="new-tag">BETA</span></button></div>
-          <div class="modebar-right"><button class="icon-button" id="gridBtn" title="Toggle grid">▦</button><button class="icon-button" id="centerBtn" title="Center view">⌖</button><span class="divider"></span><button class="icon-button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn">+</button><label class="zoom-sensitivity" title="Controls how quickly the canvas zooms when using the mouse wheel">Scroll <input id="scrollSensitivity" type="range" min="1" max="20" value="5"><span id="scrollSensitivityValue">5</span></label></div>
+          <div class="modebar-right"><button class="icon-button" id="gridBtn" title="Toggle grid (G)">▦</button><button class="icon-button" id="keysBtn" title="Keyboard shortcuts (?)">?</button><button class="icon-button" id="centerBtn" title="Center view">⌖</button><span class="divider"></span><button class="icon-button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn">+</button><label class="zoom-sensitivity" title="Controls how quickly the canvas zooms when using the mouse wheel">Scroll <input id="scrollSensitivity" type="range" min="1" max="20" value="5"><span id="scrollSensitivityValue">5</span></label></div>
         </div>
         <div class="canvas-stage" id="canvasStage">
           <canvas id="drawingCanvas" aria-label="Infinite drawing canvas"></canvas>
@@ -102,6 +101,7 @@
     <input type="file" id="imageInput" accept="image/*" hidden>
     <input type="file" id="projectInput" accept=".imagery,.json,application/json" hidden>
     <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop hidden" id="shortcutsModal"><div class="modal shortcuts-modal"><div class="modal-head"><h3>Keyboard shortcuts</h3><button class="icon-button" data-close="shortcutsModal">×</button></div><div class="shortcut-list"><div><span>Select</span><kbd>V</kbd></div><div><span>Brush</span><kbd>B</kbd></div><div><span>Eraser</span><kbd>E</kbd></div><div><span>Line</span><kbd>L</kbd></div><div><span>Rectangle</span><kbd>R</kbd></div><div><span>Ellipse</span><kbd>O</kbd></div><div><span>Text</span><kbd>T</kbd></div><div><span>Image</span><kbd>I</kbd></div><div><span>Cutout</span><kbd>C</kbd></div><div><span>Table</span><kbd>U</kbd></div><div><span>Chart</span><kbd>K</kbd></div><div><span>Toggle grid</span><kbd>G</kbd></div><div><span>Undo / Redo</span><kbd>Ctrl Z / Ctrl Shift Z</kbd></div><div><span>Save</span><kbd>Ctrl S</kbd></div><div><span>Export PNG</span><kbd>Ctrl Shift E</kbd></div><div><span>Move camera</span><kbd>Right-click + drag</kbd></div><div><span>Temporary camera move</span><kbd>Hold Space + drag</kbd></div><div><span>Center view</span><kbd>0</kbd></div><div><span>Show shortcuts</span><kbd>?</kbd></div></div><p class="muted tiny">Shortcuts are disabled while typing in text fields. In 3D Studio, right-drag pans the camera and left-drag orbits.</p></div></div>
     <div class="modal-backdrop hidden" id="textModal"><div class="modal"><div class="modal-head"><h3>Add text</h3><button class="icon-button" data-close="textModal">×</button></div><textarea id="textContent" rows="5" placeholder="Type something..."></textarea><div class="modal-actions"><button class="small-button" data-close="textModal">Cancel</button><button class="primary-button" id="addTextBtn">Add to canvas</button></div></div></div>
     <div class="modal-backdrop hidden" id="menuModal"><div class="modal"><div class="modal-head"><h3>Project</h3><button class="icon-button" data-close="menuModal">×</button></div><button class="menu-action" id="newProjectBtn">New project</button><button class="menu-action" id="openProjectBtn">Open project file</button><button class="menu-action" id="downloadProjectBtn">Download editable project</button><button class="menu-action" id="exportSvgBtn">Export as SVG</button><div class="muted tiny">Projects are stored in this browser until you export a backup.</div></div></div>
   </div>
