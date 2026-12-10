@@ -26,18 +26,28 @@
       <aside class="tool-rail" aria-label="Tools">
         <div class="tool-group">
           <button class="tool active" data-tool="select" title="Select (V)"><span>↖</span><small>Select</small></button>
+          <button class="tool" data-tool="crop" title="Crop (C)"><span>⌗</span><small>Crop</small></button>
           <button class="tool" data-tool="brush" title="Brush (B)"><span>✎</span><small>Brush</small></button>
           <button class="tool" data-tool="eraser" title="Eraser (E)"><span>⌫</span><small>Eraser</small></button>
           <button class="tool" data-tool="line" title="Line (L)"><span>／</span><small>Line</small></button>
           <button class="tool" data-tool="rect" title="Rectangle (P)"><span>▱</span><small>Shape</small></button>
           <button class="tool" data-tool="ellipse" title="Ellipse (O)"><span>◯</span><small>Ellipse</small></button>
+          <button class="tool" data-tool="clipart" title="Clipart / image"><span>▧</span><small>Clipart</small></button>
+          <button class="tool" data-tool="fill" title="Fill (F)"><span>◩</span><small>Fill</small></button>
           <button class="tool" data-tool="text" title="Text (T)"><span>T</span><small>Text</small></button>
           <button class="tool" data-tool="table" title="Table (U)"><span>▦</span><small>Table</small></button>
           <button class="tool" data-tool="chart" title="Chart (K)"><span>▥</span><small>Chart</small></button>
           <button class="tool" data-tool="image" title="Import image (I)"><span>▧</span><small>Image</small></button>
           <button class="tool" data-tool="cutout" title="Cutout (C)"><span>⌗</span><small>Cutout</small></button>
         </div>
-        <div class="rail-bottom"><button class="tool" id="undoBtn" title="Undo">↶<small>Undo</small></button><button class="tool" id="redoBtn" title="Redo">↷<small>Redo</small></button></div>
+        <div class="rail-bottom">
+          <button class="tool" id="newDocRail" title="New document"><span>＋</span><small>New</small></button>
+          <button class="tool" id="openDocRail" title="Open document"><span>↥</span><small>Open</small></button>
+          <button class="tool" id="exportDocRail" title="Export"><span>⇩</span><small>Export</small></button>
+          <button class="tool" id="settingsRail" title="Settings"><span>⚙</span><small>Settings</small></button>
+          <button class="tool" id="helpRail" title="User guide"><span>?</span><small>Help</small></button>
+          <button class="tool" id="undoBtn" title="Undo">↶<small>Undo</small></button><button class="tool" id="redoBtn" title="Redo">↷<small>Redo</small></button>
+        </div>
       </aside>
 
       <section class="editor">
@@ -50,6 +60,12 @@
           <div class="canvas-hint" id="canvasHint">Select a tool and start creating. Hold Space to pan.</div>
           <div id="threeMount" class="three-mount hidden"></div>
           <div class="stage-footer"><span id="cursorPosition">X: 0 · Y: 0</span><span>Infinite canvas</span></div>
+          <div class="sketch-floating" aria-label="Canvas controls">
+            <button id="floatLayers" title="Layers">▤</button>
+            <button id="floatZoom" title="Zoom controls">⌕</button>
+            <button id="floatHistory" title="History / undo">◷</button>
+            <button id="floatUndo" title="Undo">↶</button>
+          </div>
         </div>
         <div class="contextbar" id="contextbar">
           <label>Color <input type="color" id="colorPicker" value="#242a38"></label>
@@ -93,7 +109,7 @@
           <p class="muted tiny">Shapes and text become editable 3D objects. Switch to 3D Studio to orbit, select, and inspect the scene.</p>
         </section>
         <section class="panel-section">
-          <div class="section-title">Layers <span id="layerCount">0</span></div>
+          <div class="section-title" id="layersHeading">Layers <span id="layerCount">0</span></div>
           <div id="layerList" class="layer-list"><p class="muted">Your objects will appear here.</p></div>
         </section>
       </aside>
