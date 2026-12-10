@@ -44,7 +44,7 @@
       <section class="editor">
         <div class="modebar">
           <div class="mode-tabs"><button class="mode-tab active" data-mode="2d">2D Canvas</button><button class="mode-tab" data-mode="3d">3D Studio <span class="new-tag">BETA</span></button></div>
-          <div class="modebar-right"><button class="icon-button" id="gridBtn" title="Toggle grid">▦</button><button class="icon-button" id="centerBtn" title="Center view">⌖</button><span class="divider"></span><button class="icon-button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn">+</button></div>
+          <div class="modebar-right"><button class="icon-button" id="gridBtn" title="Toggle grid">▦</button><button class="icon-button" id="centerBtn" title="Center view">⌖</button><span class="divider"></span><button class="icon-button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn">+</button><label class="zoom-sensitivity" title="Controls how quickly the canvas zooms when using the mouse wheel">Scroll <input id="scrollSensitivity" type="range" min="1" max="20" value="5"><span id="scrollSensitivityValue">5</span></label></div>
         </div>
         <div class="canvas-stage" id="canvasStage">
           <canvas id="drawingCanvas" aria-label="Infinite drawing canvas"></canvas>
