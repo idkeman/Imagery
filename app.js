@@ -19,7 +19,7 @@ function center(){state.pan={x:0,y:0};state.zoom=1;state.angle=0;$('canvasAngle'
 function toWorld(clientX,clientY){const r=canvas.getBoundingClientRect(),sx=clientX-r.left-r.width/2,sy=clientY-r.top-r.height/2,c=Math.cos(-state.angle*Math.PI/180),s=Math.sin(-state.angle*Math.PI/180);return {x:(sx*c-sy*s)/state.zoom-state.pan.x,y:(sx*s+sy*c)/state.zoom-state.pan.y}}
 function viewTransform(c){const r=canvas.getBoundingClientRect();c.translate(r.width/2,r.height/2);c.rotate(state.angle*Math.PI/180);c.scale(state.zoom,state.zoom);c.translate(state.pan.x,state.pan.y)}
 function drawObject(c,o,selected=false){
- c.save();c.globalAlpha=o.opacity??1;c.translate(o.x,o.y);c.rotate((o.rotation||0)*Math.PI/180);
+ c.save();c.globalAlpha=o.opacity??1;c.translate(o.x,o.y);c.rotate((o.rotation||0)*Math.PI/180);c.translate(o.w/2,o.h/2);c.scale(o.flipX?-1:1,o.flipY?-1:1);c.translate(-o.w/2,-o.h/2);
  c.lineWidth=o.strokeWidth||3;c.strokeStyle=o.stroke||'#242a38';c.fillStyle=o.fill||'transparent';c.lineCap='round';c.lineJoin='round';
  if(o.type==='path'||o.type==='eraser'){if(o.points?.length){c.beginPath();c.moveTo(o.points[0].x,o.points[0].y);for(const p of o.points.slice(1))c.lineTo(p.x,p.y);c.strokeStyle=o.type==='eraser'?'#10151f':(o.stroke||'#242a38');c.lineWidth=o.strokeWidth||5;c.stroke()}}
  else if(o.type==='line'){c.beginPath();c.moveTo(0,0);c.lineTo(o.w,o.h);c.stroke()}
@@ -63,7 +63,7 @@ function showContextMenu(event){
  contextMenu.innerHTML='';
  contextActions.forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.className='context-menu-item';b.textContent=label;b.setAttribute('role','menuitem');b.disabled=(!hit&&!['selectAll','deselect','grid'].includes(action))||(!!hit&&action==='pasteStyle'&&!copiedStyle);
  b.addEventListener('click',()=>{runContextAction(action,hit?.id);closeContextMenu()});contextMenu.appendChild(b)});
- const pad=8,rect=contextMenu.getBoundingClientRect();contextMenu.style.left=Math.min(event.clientX,innerWidth-rect.width-pad)+'px';contextMenu.style.top=Math.min(event.clientY,innerHeight-rect.height-pad)+'px';contextMenu.classList.remove('hidden');
+ const pad=8,rect=contextMenu.getBoundingClientRect();contextMenu.classList.remove('hidden');const rect=contextMenu.getBoundingClientRect();contextMenu.style.left=Math.max(pad,Math.min(event.clientX,innerWidth-rect.width-pad))+'px';contextMenu.style.top=Math.max(pad,Math.min(event.clientY,innerHeight-rect.height-pad))+'px';
 }
 function runContextAction(action,id){
  let o=state.objects.find(x=>x.id===id);
